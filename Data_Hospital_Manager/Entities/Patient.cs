@@ -15,6 +15,7 @@ namespace Data_Hospital_Manager.Entities
         [Required][EmailAddress] public string Email { get; set; }
         [Required][Phone] public string PhoneNumber { get; set; }
         public ICollection<DoctorPatient> DoctorPatients { get; set; } = new List<DoctorPatient>();
-
+        public Guid? UserId { get; set; }
+        public User? User { get; set; }
     }
 }
