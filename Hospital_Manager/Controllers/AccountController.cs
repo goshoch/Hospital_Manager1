@@ -24,7 +24,7 @@ namespace Hospital_Manager.Controllers
         {
             if (!ModelState.IsValid)
             {
-                return View(model)
+                return View(model);
             }
            var result= await signInManager.PasswordSignInAsync(model.Username, model.Password, model.RememberMe, false);
             if (result.Succeeded)
