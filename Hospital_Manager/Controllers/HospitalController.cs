@@ -5,10 +5,11 @@ using Microsoft.EntityFrameworkCore;
 using Hospital_Manager.ViewModels.Hospital;
 using Business.Services;
 using Business.Interfaces;
+using Microsoft.AspNetCore.Authorization;
 
 namespace Hospital_Manager.Controllers
 {
-
+    [Authorize]
     public class HospitalController : Controller
     {
 
@@ -19,8 +20,8 @@ namespace Hospital_Manager.Controllers
             this.service = service;
         }
 
-        
-            
+
+        [AllowAnonymous]
         public async Task<IActionResult> Index(string? search,int? minbeds,string? sortorder)
         {
             var hospitals = await service.GetAllHospitalsAsync(search, minbeds, sortorder);
@@ -44,8 +45,8 @@ namespace Hospital_Manager.Controllers
             ViewBag.SortOrder = sortorder;
             return View(model);//Изпращаме списъка към View
         }
-        
 
+        [AllowAnonymous]
         public async Task<IActionResult> Details(int id)
         {
             var hospital = await service.GetHospitalAsync(id);
@@ -68,12 +69,12 @@ namespace Hospital_Manager.Controllers
 
             return View(model);
         }
-
+        [Authorize(Roles = "Admin")]
         public IActionResult Create()//метод  който показва празната форма.
         {
             return View();
         }
-
+        [Authorize(Roles = "Admin")]
         [HttpPost]
         public async Task<IActionResult> Create(HospitalCreateViewModel model)//обработва POST заявка
         {
@@ -96,7 +97,7 @@ namespace Hospital_Manager.Controllers
 
             return View(model);
         }
-
+        [Authorize(Roles = "Admin")]
         public async Task<IActionResult> Edit(int id)
         {
             var hospital = await service.GetHospitalAsync(id);
@@ -118,7 +119,7 @@ namespace Hospital_Manager.Controllers
 
             return View(model);
         }
-
+        [Authorize(Roles = "Admin")]
         [HttpPost]
         public async Task<IActionResult> Edit(int id, HospitalEditViewModel model)
         {
@@ -147,7 +148,7 @@ namespace Hospital_Manager.Controllers
 
             return View(model);
         }
-
+        [Authorize(Roles = "Admin")]
         public async Task<IActionResult> Delete(int id)//Сигурни ли сте, че искате да изтриете тази болница?
         {
             var hospital = await service.GetHospitalAsync(id);
@@ -165,7 +166,7 @@ namespace Hospital_Manager.Controllers
 
             return View(model);
         }
-
+        [Authorize(Roles = "Admin")]
         [HttpPost]
         [ActionName("Delete")]
         public async Task<IActionResult> DeleteConfirmed(int id)
