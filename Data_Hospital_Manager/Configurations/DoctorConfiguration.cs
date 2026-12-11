@@ -44,7 +44,8 @@ namespace Data_Hospital_Manager.Configurations
                    Email = "doctor@example.com",
                    PhoneNumber = "123-456-7890",
                    HospitalId = 1,
-                   Specialty = "Neurology"
+                   Specialty = "Neurology",
+                   IsAccepted = true
                },
                new Doctor
                {
@@ -54,7 +55,8 @@ namespace Data_Hospital_Manager.Configurations
                    Email = "doctor2@example.com",
                    PhoneNumber = "987-654-3210",
                    HospitalId = 2,
-                   Specialty = "Cardiology"
+                   Specialty = "Cardiology",
+                   IsAccepted=true
                });
         }
     }

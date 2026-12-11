@@ -106,7 +106,8 @@ namespace Hospital_Manager.Controllers
                     Specialty = model.Specialty,
                     Email = model.Email,
                     PhoneNumber = model.PhoneNumber,
-                    HospitalId = model.HospitalId
+                    HospitalId = model.HospitalId,
+                    IsAccepted=true
                 };
 
                await service.AddDoctorAsync(doctor);
