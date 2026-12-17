@@ -1,8 +1,12 @@
-﻿using Data_Hospital_Manager.Entities;
+﻿using Business.Interfaces;
+using Business.Services;
+using Data_Hospital_Manager.Entities;
 using Hospital_Manager.ViewModels.User;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc.Rendering;
+using System.Threading.Tasks;
 
 namespace Hospital_Manager.Controllers
 {
@@ -10,10 +14,16 @@ namespace Hospital_Manager.Controllers
     {
         private readonly SignInManager<User> signInManager;
         private readonly UserManager<User> userManager;
-        public AccountController(SignInManager<User> signInManager, UserManager<User> userManager)
+        private readonly IHospitalService hospitalService;
+        private readonly IDoctorService doctorService;
+        private readonly IPatientService patientService;
+        public AccountController(SignInManager<User> signInManager, UserManager<User> userManager, IHospitalService hospitalService, IDoctorService doctorService, IPatientService patientService)
         {
             this.signInManager = signInManager;
             this.userManager = userManager;
+            this.hospitalService = hospitalService;
+            this.doctorService = doctorService;
+            this.patientService = patientService;
         }
         [AllowAnonymous]
         [HttpGet]
@@ -67,8 +77,9 @@ namespace Hospital_Manager.Controllers
             return View();
         }
         [HttpGet]
-        public IActionResult Register()
+        public async Task<IActionResult> Register()
         {
+            await PopulateRegisterDropdowns();
             return View();
         }
         [HttpPost]
@@ -77,6 +88,10 @@ namespace Hospital_Manager.Controllers
         {
             await signInManager.SignOutAsync();
             return RedirectToAction("Login", "Account");
+        }
+        private async Task PopulateRegisterDropdowns()
+        {
+            ViewBag.Hospitals= new SelectList(await hospitalService.GetAllHospitalsAsync(), "Id", "Name");
         }
     }
 }

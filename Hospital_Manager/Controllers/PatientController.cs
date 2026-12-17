@@ -21,6 +21,7 @@ namespace Hospital_Manager.Controllers
         }
         public async Task<IActionResult> Index()
         {
+
             var patients = await service.GetAllPatientsAsync()  ;
             var model = patients.Select(p => new ViewModels.Patient.PatientIndexViewModel
             {
