@@ -79,6 +79,8 @@ namespace Business.Services
                 .ThenInclude(x => x.Patient)
                 .FirstOrDefaultAsync(x => x.Id == id);
         }
-
-    }
+        public async Task<Doctor?> GetDoctorByUserIdAsync(Guid userId)
+        {
+            return await context_new.Doctors.FirstOrDefaultAsync(d=>d.UserId==userId);
+        }
 }

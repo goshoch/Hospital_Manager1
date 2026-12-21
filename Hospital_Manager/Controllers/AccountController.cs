@@ -6,6 +6,7 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
+using Microsoft.Identity.Client;
 using System.Threading.Tasks;
 
 namespace Hospital_Manager.Controllers
@@ -43,6 +44,16 @@ namespace Hospital_Manager.Controllers
             {
                 return View(model);
             }
+            var user=await userManager.FindByNameAsync(model.Username);
+            if(user!=null&&await userManager.IsInRoleAsync(user,"Doctor"))
+            {
+                var doctor = await doctorService.GetDoctorByUserIdAsync(user.Id);
+                if(doctor==null||!doctor.IsAccepted)
+                {
+                    ModelState.AddModelError("", "Your account isnt accepted yet");
+                    return View(model);
+                }
+            }
            var result= await signInManager.PasswordSignInAsync(model.Username, model.Password, model.RememberMe, false);
             if (result.Succeeded)
             {
@@ -55,20 +66,73 @@ namespace Hospital_Manager.Controllers
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Register(RegisterViewModel model)
         {
+            if(model.Role!="Doctor"&&model.Role!="Patient" )
+            {
+                ModelState.AddModelError("Role", "Please choose a role");
+            }
+            if(model.Role=="Doctor")
+            {
+                if(string.IsNullOrWhiteSpace(model.Specialty))
+                {
+                    ModelState.AddModelError("Specialty", "Enter specialty");
+                }
+                var hospitals=await hospitalService.GetAllHospitalsAsync();
+                if(!hospitals.Any(h=>h.Id==model.HospitalId))
+                {
+                    ModelState.AddModelError("HospitalId", "Choose hospital");
+                }
+            }
             if (!ModelState.IsValid)
             {
+                await PopulateRegisterDropdowns();
                 return View(model);
             }
-            var user = new User {Id= Guid.NewGuid(),FirstName=model.FirstName,LastName=model.LastName, UserName = model.Username, Email = model.Email };
+            var user = new User {
+                Id= Guid.NewGuid(),FirstName=model.FirstName,LastName=model.LastName, UserName = model.Username, Email = model.Email,
+                PhoneNumber= model.PhoneNumber
+            };
             var result = await userManager.CreateAsync(user, model.Password);
             if (result.Succeeded)
             {
-                return RedirectToAction("Index", "Home");
+                var roleResult=await userManager.AddToRoleAsync(user, model.Role);
+                if (roleResult.Succeeded)
+                {
+                    throw new Exception("Role assignment failed");
+                }
+                if (model.Role == "Doctor")
+                {
+                    var doctor = new Doctor
+                    {
+                        UserId = user.Id,
+                        FirstName = model.FirstName,
+                        LastName = model.LastName,
+                        Email = model.Email,
+                        PhoneNumber = model.PhoneNumber,
+                        Specialty = model.Specialty!,
+                        HospitalId = model.HospitalId!.Value,
+                        IsAccepted = false
+                    };
+                    await doctorService.AddDoctorAsync(doctor);
+                }
+                else
+                {
+                    var patient = new Patient
+                    {
+                        UserId = user.Id,
+                        FirstName = model.FirstName,
+                        LastName = model.LastName,
+                        Email = model.Email,
+                        PhoneNumber = model.PhoneNumber,
+                    };
+                    await patientService.AddPatientAsync(patient);
+                }
+                return RedirectToAction("Login");
             }
             foreach (var error in result.Errors)
             {
                 ModelState.AddModelError(string.Empty, error.Description);
             }
+            await PopulateRegisterDropdowns();
             return View(model);
         }
         [HttpGet]

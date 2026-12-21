@@ -6,6 +6,8 @@ using Business.Interfaces;
 using Data_Hospital_Manager.Entities;
 using Microsoft.AspNetCore.Identity;
 using Data_Hospital_Manager.Configurations;
+using Hospital_Manager.Core.Interfaces;
+using Hospital_Manager.Core.Services;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -23,6 +25,7 @@ builder.Services.AddIdentity<User, IdentityRole<Guid>>()
 builder.Services.AddScoped<IHospitalService, HospitalService>();
 builder.Services.AddScoped<IDoctorService, DoctorService>();
 builder.Services.AddScoped<IPatientService, PatientService>();
+builder.Services.AddScoped<IAdminService, AdminService>();
 
 var app = builder.Build();
 
