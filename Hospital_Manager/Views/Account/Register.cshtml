@@ -52,9 +52,24 @@
                     <span asp-validation-for="PhoneNumber" class="text-danger"></span>
                 </div>
             <button type="submit" class="btn btn-primary">Register</button>
-    <div id="doctorFields" style="display:none">
-        <label asp-for="Specialty"
-    </div>
+                <div id="doctorFields" style="display:none">
+                    <div class="mb-3">
+                        <label asp-for="Specialty">Speciality</label>
+                        <input asp-for="Specialty" class="form-control" />
+                        <span asp-validation-for="Specialty" class="text-danger"></span>
+                    </div>
+
+                    <div class="mb-3">
+                        <label asp-for="HospitalId">Hospital</label>
+                        <select asp-for="HospitalId" asp-items="ViewBag.Hospitals" class="form-select">
+                            <option value="">Choose hospital</option>
+                        </select>
+                        <span asp-validation-for="HospitalId" class="text-danger"></span>
+                    </div>
+                </div>
+                <button type="submit" class="btn btn-success">Registration</button>
+
+                <a asp-controller="Account" asp-action="Login" class="btn btn-secondary">Log in</a>
 </form>
 @section Scripts { 
     <partial name="_ValidationScriptsPartial" />

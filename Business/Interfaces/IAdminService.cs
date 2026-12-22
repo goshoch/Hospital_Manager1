@@ -10,7 +10,7 @@ namespace Hospital_Manager.Core.Interfaces
     public interface IAdminService
     {
         Task<IEnumerable<Doctor>> GetPendingDoctorsAsync();
-        Task<Doctor?> AcceptDoctorAsync();
-        Task<Doctor?> RejectDoctorAsync();
+        Task<Doctor?> AcceptDoctorAsync(int id);
+        Task<Doctor?> RejectDoctorAsync(int id);
     }
 }
