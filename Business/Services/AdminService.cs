@@ -1,5 +1,6 @@
 ﻿using Data_Hospital_Manager;
 using Data_Hospital_Manager.Entities;
+using Hospital_Manager.Core.Interfaces;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using System;
@@ -11,10 +12,17 @@ using System.Threading.Tasks;
 
 namespace Hospital_Manager.Core.Services
 {
-    public class AdminService
+    public class AdminService :IAdminService
     {
         private readonly HospitalDbContext context;
         private readonly UserManager<User> userManager;
+
+        public AdminService(HospitalDbContext context, UserManager<User> userManager)
+        {
+            this.context = context;
+            this.userManager = userManager;
+        }
+
         public async Task<IEnumerable<Doctor>> GetPendingDoctorsAsync()
         {
             return await context.Doctors.Include(d=>d.Hospital).Include(d=>d.User).Where(d=>!d.IsAccepted).ToListAsync();

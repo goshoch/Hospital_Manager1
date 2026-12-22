@@ -25,7 +25,7 @@ namespace Business.Services
 
         public async Task DeleteDoctorAsync(int id)
         {
-            var doctor= await context_new.Doctors.Include(x=>x.DoctorPatients).FirstOrDefaultAsync(x => x.Id == id);
+            var doctor = await context_new.Doctors.Include(x => x.DoctorPatients).FirstOrDefaultAsync(x => x.Id == id);
             if (doctor != null)
             {
                 context_new.DoctorPatients.RemoveRange(doctor.DoctorPatients);
@@ -49,19 +49,19 @@ namespace Business.Services
             {
                 query = query.Where(x => x.Specialty.Contains(specialty));
             }
-            switch(sortOrder)
+            switch (sortOrder)
             {
                 case "name_asc":
-                    query = query.OrderBy(x => x.FirstName).ThenBy(x=>x.LastName);
+                    query = query.OrderBy(x => x.FirstName).ThenBy(x => x.LastName);
                     break;
                 case "name_desc":
-                    query = query.OrderByDescending(x => x.FirstName).ThenByDescending(x=>x.LastName);
+                    query = query.OrderByDescending(x => x.FirstName).ThenByDescending(x => x.LastName);
                     break;
                 case "specialty":
-                    query = query.OrderBy(x => x.Specialty).ThenBy(x=>x.FirstName);
+                    query = query.OrderBy(x => x.Specialty).ThenBy(x => x.FirstName);
                     break;
                 default:
-                    query = query.OrderBy(x => x.FirstName).ThenBy(x=>x.LastName);
+                    query = query.OrderBy(x => x.FirstName).ThenBy(x => x.LastName);
                     break;
             }
             return await query.ToListAsync();
@@ -78,13 +78,14 @@ namespace Business.Services
         }
         public async Task<Doctor> GetDoctorDetailsAsync(int id)
         {
-             return await context_new.Doctors.Include(d => d.Hospital)
-                .Include(x => x.DoctorPatients)
-                .ThenInclude(x => x.Patient)
-                .FirstOrDefaultAsync(d => d.Id == id && d.IsAccepted);
+            return await context_new.Doctors.Include(d => d.Hospital)
+               .Include(x => x.DoctorPatients)
+               .ThenInclude(x => x.Patient)
+               .FirstOrDefaultAsync(d => d.Id == id && d.IsAccepted);
         }
         public async Task<Doctor?> GetDoctorByUserIdAsync(Guid userId)
         {
-            return await context_new.Doctors.FirstOrDefaultAsync(d=>d.UserId==userId);
+            return await context_new.Doctors.FirstOrDefaultAsync(d => d.UserId == userId);
         }
+    }
 }
